@@ -298,6 +298,7 @@ supporting continued development. Donations are completely optional and always a
 
 - **GitHub Sponsors:** [github.com/sponsors/jsconiers](https://github.com/sponsors/jsconiers)
   (or use the **Sponsor** button at the top of the repository)
+- **PayPal:** [paypal.me/jsconiers77](https://www.paypal.me/jsconiers77)
 
 Prefer a different method? Open an issue and I will add it. Thank you for helping keep the
 project maintained and growing.

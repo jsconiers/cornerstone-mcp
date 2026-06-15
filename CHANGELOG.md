@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com).
 
-## [Unreleased] - 2026-06-15
+## [0.2.0] - 2026-06-15
 
 ### Added
 - **ATTOM Data provider** (`providers/attom.py`): property records, sale AVM, multi-year
@@ -77,7 +77,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
 - All 165 existing tests remain green (record routing is a no-op under the `mock` provider).
 - Real keys live only in `.env` (git-ignored); `.env.example` documents every variable.
 
-## [Unreleased] — 2026-06-14
+## [0.1.0] — 2026-06-14
 
 ### Added
 - RentCast adapter now implements `tax_history`, `ownership`, and

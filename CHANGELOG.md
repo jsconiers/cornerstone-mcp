@@ -52,7 +52,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
   the listing record; reports "not reported" rather than guessing).
 - **current_mortgage_rates upgraded to live FRED**: returns live Freddie Mac PMMS 30/15-yr averages (and
   an estimated 5/1 ARM) when FRED_API_KEY is set, falling back to the documented default otherwise.
-- Tool count: **83 -> 141** across 25 tool modules.
+- **15 pre-release tools** across 6 new modules:
+  - finance_extra (5): amortization_schedule, rate_buydown_analysis, cash_out_refinance, refi_vs_sell, insurance_estimate
+  - tax_extra (3): property_tax_estimate, cost_segregation_estimate, schedule_e_summary
+  - transaction (2): compare_offers, transaction_timeline
+  - reference (2): str_regulation_check, landlord_tenant_reference
+  - hazard (2): fema_nri_risk (FEMA National Risk Index, 18 hazards), air_quality (EPA AirNow)
+  - meta (1): catalog (in-server tool discovery)
+- New optional key AIRNOW_API_KEY (air_quality degrades gracefully without it).
+- Tool count: **83 -> 156** across 31 tool modules.
 
 ### Fixed
 - `record_call()` no longer crashes when the ATTOM backend returns empty and the listings

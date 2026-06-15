@@ -71,6 +71,7 @@ class Config:
     census_api_key: Optional[str] = None      # demographics (https://api.census.gov/data/key_signup.html)
     walkscore_api_key: Optional[str] = None   # walk/transit score (https://www.walkscore.com/professional/api-sign-up.php)
     fbi_api_key: Optional[str] = None         # crime data (https://api.data.gov/signup/)
+    airnow_api_key: Optional[str] = None      # air quality AQI (https://docs.airnowapi.org/)
 
     user_agent: str = "realestate-mcp/1.0 (+https://github.com/your-org/realestate-mcp)"
 
@@ -112,4 +113,5 @@ def load_config() -> Config:
         census_api_key=_get("CENSUS_API_KEY"),
         walkscore_api_key=_get("WALKSCORE_API_KEY"),
         fbi_api_key=_get("FBI_API_KEY"),
+        airnow_api_key=_get("AIRNOW_API_KEY"),
     )

@@ -121,7 +121,7 @@ utils.py           formatting, TTL cache, pagination, error mapping
 context.py         ServerContext (deps passed to tool groups)
 store.py           SavedSearchStore (in-memory + optional JSON persistence)
 providers/         base ABC + mock, rentcast, attom, rapidapi, apify + factory
-tools/             25 modules registering 141 tools
+tools/             31 modules registering 156 tools
 resources/         10 resources (static + templates)
 prompts/           11 workflow prompts
 tests/             unit/ + integration/
@@ -130,7 +130,7 @@ Tools are thin: they validate inputs (Pydantic `Annotated` params → flat JSON
 schemas), call a provider method, and format the result. All business logic
 lives in providers + `geo`/`utils`, so it's unit-testable independent of MCP.
 
-## Tools (141)
+## Tools (156)
 - **Property (7)**: search_properties, filter_properties, get_property,
   properties_by_area, find_comparables, find_similar_properties, get_price_history
 - **Valuation (4)**: estimate_property_value, estimate_rent_value,
@@ -186,6 +186,12 @@ lives in providers + `geo`/`utils`, so it's unit-testable independent of MCP.
   absentee_owner_check (ATTOM), equity_position_estimate (ATTOM), distressed_deal_analyzer,
   redemption_period_reference, gov_reo_links, fsbo_search_links
 - **Diligence (2)**: crime_safety (FBI Crime Data Explorer + live estimate when keyed), detect_hoa
+- **Financing extras (5)**: amortization_schedule, rate_buydown_analysis, cash_out_refinance, refi_vs_sell, insurance_estimate
+- **Tax (3)**: property_tax_estimate, cost_segregation_estimate, schedule_e_summary
+- **Transaction (2)**: compare_offers, transaction_timeline
+- **Reference (2)**: str_regulation_check, landlord_tenant_reference
+- **Hazard & livability (2)**: fema_nri_risk (FEMA National Risk Index, 18 hazards), air_quality (EPA AirNow)
+- **Meta (1)**: catalog (in-server tool discovery)
 
 Most tools support `response_format="markdown"` (default) or `"json"` and
 return pagination metadata where applicable; the finance/investor/landlord/
@@ -261,9 +267,11 @@ pytest                                # 165 tests, all offline against the mock 
 
 ## Changelog
 See [CHANGELOG.md](CHANGELOG.md) for version history — recent: **ATTOM data
-provider + hybrid enrichment backend** and **58 new tools** (12 investment
+provider + hybrid enrichment backend** and **73 new tools** (12 investment
 calculators, 14 deal-structuring calculators, 8 live external-data tools — FRED,
 Walk Score, Census, FCC, FEMA, multi-stop commute — 12 marketing/export tools, a
 `doctor` self-test, 9 alternative-acquisition tools for assumptions/distressed/REO/FSBO,
-and crime_safety + detect_hoa), plus live FRED mortgage rates in `current_mortgage_rates`
-and packaging (pyproject/Docker/CI). Tools: 83 -> 141.
+crime_safety + detect_hoa, and 15 pre-release tools spanning amortization, rate buydowns,
+cash-out/HELOC, refi-vs-sell, tax estimators, offer comparison, transaction timelines,
+STR & landlord-tenant references, FEMA NRI, air quality, and a tool catalog), plus live
+FRED mortgage rates and packaging (pyproject/Docker/CI). Tools: 83 -> 156.

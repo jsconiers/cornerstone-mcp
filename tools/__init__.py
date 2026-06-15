@@ -30,6 +30,12 @@ def register_all_tools(mcp, ctx: ServerContext) -> None:
     from tools.diagnostics_tools import register_diagnostics_tools
     from tools.acquisition_tools import register_acquisition_tools
     from tools.diligence_tools import register_diligence_tools
+    from tools.finance_extra_tools import register_finance_extra_tools
+    from tools.tax_extra_tools import register_tax_extra_tools
+    from tools.transaction_tools import register_transaction_tools
+    from tools.reference_tools import register_reference_tools
+    from tools.hazard_tools import register_hazard_tools
+    from tools.meta_tools import register_meta_tools
 
     register_property_tools(mcp, ctx)
     register_valuation_tools(mcp, ctx)
@@ -56,3 +62,9 @@ def register_all_tools(mcp, ctx: ServerContext) -> None:
     register_diagnostics_tools(mcp, ctx)
     register_acquisition_tools(mcp, ctx)
     register_diligence_tools(mcp, ctx)
+    register_finance_extra_tools(mcp, ctx)
+    register_tax_extra_tools(mcp, ctx)
+    register_transaction_tools(mcp, ctx)
+    register_reference_tools(mcp, ctx)
+    register_hazard_tools(mcp, ctx)
+    register_meta_tools(mcp, ctx)

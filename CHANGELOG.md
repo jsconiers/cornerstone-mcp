@@ -61,6 +61,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
   - meta (1): catalog (in-server tool discovery)
 - New optional key AIRNOW_API_KEY (air_quality degrades gracefully without it).
 - Tool count: **83 -> 156** across 31 tool modules.
+- **Renamed the project to Cornerstone** (`cornerstone-mcp`): package name, console script, FastMCP
+  server identity, and HTTP User-Agent updated; README, Dockerfile, and .env.example rebranded. The
+  on-disk folder, the `realestate://` resource scheme, and the `REALESTATE_*` environment-variable
+  prefix are unchanged for backward compatibility.
 
 ### Fixed
 - `record_call()` no longer crashes when the ATTOM backend returns empty and the listings

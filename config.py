@@ -1,4 +1,4 @@
-"""Configuration for the realestate_mcp server.
+"""Configuration for the Cornerstone real-estate MCP server.
 
 All configuration is read from environment variables so that no secrets ever
 live in code. Import `load_config()` to get a populated, validated Config.
@@ -73,7 +73,7 @@ class Config:
     fbi_api_key: Optional[str] = None         # crime data (https://api.data.gov/signup/)
     airnow_api_key: Optional[str] = None      # air quality AQI (https://docs.airnowapi.org/)
 
-    user_agent: str = "realestate-mcp/1.0 (+https://github.com/your-org/realestate-mcp)"
+    user_agent: str = "cornerstone-mcp/1.0 (+https://github.com/jsconiers/cornerstone-mcp)"
 
     def provider_ready(self) -> bool:
         """Return True if the selected real provider has the credentials it needs."""

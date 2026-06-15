@@ -1,6 +1,8 @@
-# realestate_mcp
+# Cornerstone
 
-A local **Model Context Protocol (MCP)** server for US real-estate work: search
+> *The cornerstone of every real-estate decision.*
+
+**Cornerstone** is a local **Model Context Protocol (MCP)** server for US real-estate work: search
 listings and rentals, pull valuations and comparables, read market and
 neighborhood stats, save searches, and — uniquely — **filter by commute** and
 generate **map links**. It runs over **STDIO** and ships with a **pluggable data
@@ -38,9 +40,9 @@ Wire it into Claude Desktop (`claude_desktop_config.json`):
 ```json
 {
   "mcpServers": {
-    "realestate": {
+    "cornerstone": {
       "command": "/abs/path/.venv/bin/python",
-      "args": ["/abs/path/realestate-mcp/main.py"],
+      "args": ["/abs/path/cornerstone-mcp/main.py"],
       "env": { "REALESTATE_PROVIDER": "mock" }
     }
   }
@@ -240,13 +242,13 @@ python main.py
 ```
 Install the console script with pipx or run zero-install with uv:
 ```bash
-pipx install .                 # provides a `realestate-mcp` command
-uvx --from . realestate-mcp    # zero-install run
+pipx install .                 # provides a `cornerstone-mcp` command
+uvx --from . cornerstone-mcp    # zero-install run
 ```
 Docker (MCP speaks over stdio, so keep stdin open with -i):
 ```bash
-docker build -t realestate-mcp .
-docker run --rm -i --env-file .env realestate-mcp
+docker build -t cornerstone-mcp .
+docker run --rm -i --env-file .env cornerstone-mcp
 ```
 Run the **`doctor`** tool any time to verify wiring: it probes RentCast, ATTOM,
 Google, FRED, Census, and Walk Score and reports which are configured and reachable.

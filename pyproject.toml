@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "realestate-mcp"
+name = "cornerstone-mcp"
 version = "0.2.0"
-description = "Forkable real-estate MCP server: 130 tools across listings, valuation, market, finance, investment, deal-structuring, marketing, and live data (RentCast/ATTOM/FRED/Census/Walk Score/Google/FEMA/FCC)."
+description = "Cornerstone: a forkable real-estate intelligence MCP server - 156 tools across listings, valuation, comps, rentals, market and neighborhood data, geo/maps, buyer finance, investment and deal analysis, tax, transactions, marketing, and live data (RentCast/ATTOM/FRED/Census/Walk Score/FBI/AirNow/FEMA NRI/FCC/Google)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "John Sconiers" }]
-keywords = ["mcp", "real-estate", "rentcast", "attom", "valuation", "investment", "fastmcp"]
+keywords = ["mcp", "cornerstone", "real-estate", "rentcast", "attom", "valuation", "investment", "fastmcp"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
@@ -27,11 +27,11 @@ dependencies = [
 dev = ["pytest", "pytest-asyncio"]
 
 [project.urls]
-Homepage = "https://github.com/jsconiers/realestate-mcp"
-Changelog = "https://github.com/jsconiers/realestate-mcp/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/jsconiers/cornerstone-mcp"
+Changelog = "https://github.com/jsconiers/cornerstone-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
-realestate-mcp = "main:main"
+cornerstone-mcp = "main:main"
 
 # Flat layout: top-level modules + the package subdirectories.
 [tool.setuptools]

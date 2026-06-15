@@ -1,5 +1,5 @@
-# Real-estate MCP server (STDIO). Build: docker build -t realestate-mcp .
-# Run (stdio): docker run --rm -i --env-file .env realestate-mcp
+# Cornerstone real-estate MCP server (STDIO). Build: docker build -t cornerstone-mcp .
+# Run (stdio): docker run --rm -i --env-file .env cornerstone-mcp
 FROM python:3.12-slim
 
 WORKDIR /app

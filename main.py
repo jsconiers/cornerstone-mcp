@@ -45,7 +45,7 @@ def build_context(config: Config) -> ServerContext:
 def build_server(config: Config | None = None) -> FastMCP:
     """Construct and fully wire the FastMCP server. Importable for tests."""
     config = config or load_config()
-    mcp = FastMCP("realestate_mcp")
+    mcp = FastMCP("cornerstone")
     ctx = build_context(config)
     register_all_tools(mcp, ctx)
     register_all_resources(mcp, ctx)

@@ -277,3 +277,27 @@ crime_safety + detect_hoa, and 15 pre-release tools spanning amortization, rate 
 cash-out/HELOC, refi-vs-sell, tax estimators, offer comparison, transaction timelines,
 STR & landlord-tenant references, FEMA NRI, air quality, and a tool catalog), plus live
 FRED mortgage rates and packaging (pyproject/Docker/CI). Tools: 83 -> 156.
+
+## Full tool reference
+
+Every one of the 156 tools - grouped by module, with descriptions and parameters - is
+documented in **[docs/TOOLS.md](docs/TOOLS.md)**. You can also call the in-server `catalog`
+tool to list tools live, or `doctor` to see which data sources are currently configured.
+
+## Feature requests
+
+Cornerstone is actively maintained and **I am taking feature requests.** If there is a
+calculation, data source, or workflow you would like added, please
+[open an issue](https://github.com/jsconiers/cornerstone-mcp/issues/new) and describe the use
+case. Pull requests are welcome too - see the provider and tool conventions above.
+
+## Support the project
+
+If Cornerstone saved you time or helped you make a real real-estate decision, please consider
+supporting continued development. Donations are completely optional and always appreciated:
+
+- **GitHub Sponsors:** [github.com/sponsors/jsconiers](https://github.com/sponsors/jsconiers)
+  (or use the **Sponsor** button at the top of the repository)
+
+Prefer a different method? Open an issue and I will add it. Thank you for helping keep the
+project maintained and growing.

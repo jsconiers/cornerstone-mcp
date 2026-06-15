@@ -2,6 +2,12 @@
 
 > *The cornerstone of every real-estate decision.*
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Tools](https://img.shields.io/badge/tools-156-blue.svg)](docs/TOOLS.md)
+[![Protocol: MCP](https://img.shields.io/badge/protocol-MCP-purple.svg)](https://modelcontextprotocol.io/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+
 **Cornerstone** is a local **Model Context Protocol (MCP)** server for US real-estate work: search
 listings and rentals, pull valuations and comparables, read market and
 neighborhood stats, save searches, and — uniquely — **filter by commute** and
@@ -290,6 +296,10 @@ Cornerstone is actively maintained and **I am taking feature requests.** If ther
 calculation, data source, or workflow you would like added, please
 [open an issue](https://github.com/jsconiers/cornerstone-mcp/issues/new) and describe the use
 case. Pull requests are welcome too - see the provider and tool conventions above.
+
+## Contributing
+
+New tools, data providers, and fixes are welcome. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for local setup, running the test suite, and the tool and provider conventions to follow.
 
 ## Support the project
 

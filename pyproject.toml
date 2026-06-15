@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "realestate-mcp"
+version = "0.2.0"
+description = "Forkable real-estate MCP server: 130 tools across listings, valuation, market, finance, investment, deal-structuring, marketing, and live data (RentCast/ATTOM/FRED/Census/Walk Score/Google/FEMA/FCC)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "John Sconiers" }]
+keywords = ["mcp", "real-estate", "rentcast", "attom", "valuation", "investment", "fastmcp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "mcp>=1.2.0",
+    "httpx>=0.27",
+    "python-dotenv>=1.0",
+    "segno>=1.5",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio"]
+
+[project.urls]
+Homepage = "https://github.com/jsconiers/realestate-mcp"
+Changelog = "https://github.com/jsconiers/realestate-mcp/blob/main/CHANGELOG.md"
+
+[project.scripts]
+realestate-mcp = "main:main"
+
+# Flat layout: top-level modules + the package subdirectories.
+[tool.setuptools]
+py-modules = ["main", "config", "context", "models", "geo", "utils", "store"]
+
+[tool.setuptools.packages.find]
+include = ["providers*", "tools*", "prompts*", "resources*"]

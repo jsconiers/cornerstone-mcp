@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+saved_searches.json
+
+# build/test/secrets
+*.egg-info/
+.DS_Store
+build/
+dist/

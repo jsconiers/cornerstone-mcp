@@ -47,7 +47,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com).
   redemption_period_reference, gov_reo_links, fsbo_search_links. Pure calculators plus two ATTOM-backed lead
   tools; REO/FSBO discovery returns authoritative search links (no licensed feed exists), and the reference
   tools are general guidance, not legal advice.
-- Tool count: **83 -> 139** across 24 tool modules.
+- **2 diligence tools** (`tools/diligence_tools.py`): crime_safety (FBI Crime Data Explorer resources
+  plus a best-effort live state estimate when FBI_API_KEY is set) and detect_hoa (reads the HOA fee on
+  the listing record; reports "not reported" rather than guessing).
+- **current_mortgage_rates upgraded to live FRED**: returns live Freddie Mac PMMS 30/15-yr averages (and
+  an estimated 5/1 ARM) when FRED_API_KEY is set, falling back to the documented default otherwise.
+- Tool count: **83 -> 141** across 25 tool modules.
 
 ### Fixed
 - `record_call()` no longer crashes when the ATTOM backend returns empty and the listings

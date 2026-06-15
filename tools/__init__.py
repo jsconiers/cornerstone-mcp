@@ -29,6 +29,7 @@ def register_all_tools(mcp, ctx: ServerContext) -> None:
     from tools.marketing_tools import register_marketing_tools
     from tools.diagnostics_tools import register_diagnostics_tools
     from tools.acquisition_tools import register_acquisition_tools
+    from tools.diligence_tools import register_diligence_tools
 
     register_property_tools(mcp, ctx)
     register_valuation_tools(mcp, ctx)
@@ -54,3 +55,4 @@ def register_all_tools(mcp, ctx: ServerContext) -> None:
     register_marketing_tools(mcp, ctx)
     register_diagnostics_tools(mcp, ctx)
     register_acquisition_tools(mcp, ctx)
+    register_diligence_tools(mcp, ctx)

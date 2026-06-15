@@ -121,7 +121,7 @@ utils.py           formatting, TTL cache, pagination, error mapping
 context.py         ServerContext (deps passed to tool groups)
 store.py           SavedSearchStore (in-memory + optional JSON persistence)
 providers/         base ABC + mock, rentcast, attom, rapidapi, apify + factory
-tools/             24 modules registering 139 tools
+tools/             25 modules registering 141 tools
 resources/         10 resources (static + templates)
 prompts/           11 workflow prompts
 tests/             unit/ + integration/
@@ -130,7 +130,7 @@ Tools are thin: they validate inputs (Pydantic `Annotated` params → flat JSON
 schemas), call a provider method, and format the result. All business logic
 lives in providers + `geo`/`utils`, so it's unit-testable independent of MCP.
 
-## Tools (139)
+## Tools (141)
 - **Property (7)**: search_properties, filter_properties, get_property,
   properties_by_area, find_comparables, find_similar_properties, get_price_history
 - **Valuation (4)**: estimate_property_value, estimate_rent_value,
@@ -185,6 +185,7 @@ lives in providers + `geo`/`utils`, so it's unit-testable independent of MCP.
 - **Acquisition & distressed (9)**: assumption_analysis, assumability_check, assumption_breakeven,
   absentee_owner_check (ATTOM), equity_position_estimate (ATTOM), distressed_deal_analyzer,
   redemption_period_reference, gov_reo_links, fsbo_search_links
+- **Diligence (2)**: crime_safety (FBI Crime Data Explorer + live estimate when keyed), detect_hoa
 
 Most tools support `response_format="markdown"` (default) or `"json"` and
 return pagination metadata where applicable; the finance/investor/landlord/
@@ -260,8 +261,9 @@ pytest                                # 165 tests, all offline against the mock 
 
 ## Changelog
 See [CHANGELOG.md](CHANGELOG.md) for version history — recent: **ATTOM data
-provider + hybrid enrichment backend** and **56 new tools** (12 investment
+provider + hybrid enrichment backend** and **58 new tools** (12 investment
 calculators, 14 deal-structuring calculators, 8 live external-data tools — FRED,
 Walk Score, Census, FCC, FEMA, multi-stop commute — 12 marketing/export tools, a
-`doctor` self-test, and 9 alternative-acquisition tools for assumptions, distressed
-deals, REO, and FSBO), plus packaging (pyproject/Docker/CI). Tools: 83 -> 139.
+`doctor` self-test, 9 alternative-acquisition tools for assumptions/distressed/REO/FSBO,
+and crime_safety + detect_hoa), plus live FRED mortgage rates in `current_mortgage_rates`
+and packaging (pyproject/Docker/CI). Tools: 83 -> 141.

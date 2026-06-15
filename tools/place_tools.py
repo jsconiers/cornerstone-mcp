@@ -188,21 +188,52 @@ def register_place_tools(mcp, ctx: ServerContext) -> None:
 
     @mcp.tool(name="current_mortgage_rates", annotations={"title": "Current Mortgage Rates", **RO})
     async def current_mortgage_rates() -> str:
-        """Return assumed mortgage-rate inputs for the finance tools.
+        """Return current 30/15-yr fixed (and an estimated 5/1 ARM) mortgage rates.
 
-        The mock/default path returns a documented default and reference sources;
-        wire a live feed (FRED DGS30 or Freddie Mac PMMS) into a provider method for
-        real-time rates. Returns JSON {as_of, rates, source, note}.
+        Uses LIVE FRED data (Freddie Mac PMMS: MORTGAGE30US / MORTGAGE15US) when
+        FRED_API_KEY is set; otherwise returns a documented default with reference
+        sources. Returns JSON {as_of, rates, source, references, note}.
         """
         try:
             from utils import now_iso
+            if cfg.fred_api_key:
+                import httpx
+                rates = {}
+                as_of = None
+                try:
+                    async with httpx.AsyncClient(timeout=15) as client:
+                        for label, series in (("30yr_fixed_pct", "MORTGAGE30US"),
+                                              ("15yr_fixed_pct", "MORTGAGE15US")):
+                            r = await client.get(
+                                "https://api.stlouisfed.org/fred/series/observations",
+                                params={"series_id": series, "api_key": cfg.fred_api_key,
+                                        "file_type": "json", "sort_order": "desc", "limit": 1})
+                            r.raise_for_status()
+                            obs = [o for o in r.json().get("observations", [])
+                                   if o.get("value") not in (".", None)]
+                            if obs:
+                                rates[label] = float(obs[0]["value"])
+                                as_of = obs[0]["date"]
+                    if rates.get("30yr_fixed_pct") is not None:
+                        rates["arm_5_1_pct"] = round(rates["30yr_fixed_pct"] - 0.4, 2)
+                    if rates:
+                        return json.dumps({
+                            "as_of": as_of,
+                            "rates": rates,
+                            "source": "Freddie Mac PMMS via FRED (live)",
+                            "references": ["https://fred.stlouisfed.org/series/MORTGAGE30US",
+                                           "https://www.freddiemac.com/pmms"],
+                            "note": "30/15-yr are live weekly PMMS averages; 5/1 ARM is estimated from the 30-yr.",
+                        }, indent=2)
+                except Exception:
+                    pass
             return json.dumps({
                 "as_of": now_iso(),
                 "rates": {"30yr_fixed_pct": 7.0, "15yr_fixed_pct": 6.2, "arm_5_1_pct": 6.6},
                 "source": "default_assumption",
                 "references": ["https://fred.stlouisfed.org/series/MORTGAGE30US",
                                "https://www.freddiemac.com/pmms"],
-                "note": "Defaults only — wire FRED/PMMS for live rates.",
+                "note": "Defaults only - set FRED_API_KEY for live rates.",
             }, indent=2)
         except Exception as e:
             return handle_provider_error(e)

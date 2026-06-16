@@ -1021,15 +1021,24 @@ JSON with each component and a combined return %.
 ### `search_by_radius`
 Find listings within a straight-line mileage radius of a center point.
 
-Geocodes the center, pulls candidate listings (optionally pre-filtered by
-location/price/beds/type), and keeps those whose great-circle distance is
-within radius_miles, annotated with distance_mi and sorted nearest-first.
-Unlike filter_by_commute this is pure distance, not drive time.
+Geocodes the center and asks the provider for listings around that
+lat/lng within ``radius_miles`` (RentCast does the radius server-side; up
+to ~1500 candidates are paged in so dense areas aren't truncated).
+``max_price``/``beds_min``/``baths_min`` are then applied locally as TRUE
+minimums (the provider treats bedroom/bathroom counts as exact-match), and
+results are annotated with ``distance_mi`` and sorted nearest-first.
 
-Returns JSON/Markdown with the center, radius, count, dropped, and a
-``properties`` list.
+``garage`` is an optional record-backed filter: when set, each of the 40
+nearest matches is checked against its property record (assessor data) for
+a garage, so leave it unset for the fastest response. Garage data is only
+available from providers that expose property-record features (e.g.
+RentCast); otherwise the filter is skipped with a note. Unlike
+filter_by_commute this is pure distance, not drive time.
 
-**Parameters:** `center*`: string, `radius_miles`: number, `location`: string/null, `max_price`: integer/null, `beds_min`: number/null, `property_type`: string/null, `status`: string, `limit`: integer, `response_format`: string  *(\* = required)*
+Returns JSON/Markdown with the center, radius, count, dropped, optional
+garage info, and a ``properties`` list.
+
+**Parameters:** `center*`: string, `radius_miles`: number, `location`: string/null, `max_price`: integer/null, `beds_min`: number/null, `baths_min`: number/null, `property_type`: string/null, `garage`: boolean/null, `status`: string, `limit`: integer, `response_format`: string  *(\* = required)*
 
 ### `map_for_listings`
 Build a map of a whole result set: GeoJSON, per-pin links, bbox, and a static map.

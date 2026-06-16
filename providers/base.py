@@ -31,6 +31,9 @@ class SearchCriteria:
     sort: str = "relevance"                  # relevance|price_asc|price_desc|newest
     limit: int = 25
     offset: int = 0
+    lat: Optional[float] = None              # radius-search center latitude
+    lng: Optional[float] = None              # radius-search center longitude
+    radius_miles: Optional[float] = None     # straight-line radius for lat/lng search (miles)
 
 
 class RealEstateProvider(ABC):

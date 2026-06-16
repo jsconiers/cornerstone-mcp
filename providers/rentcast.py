@@ -89,8 +89,11 @@ class RentCastProvider(RealEstateProvider):
         return {"city": loc}
 
     async def _search(self, c: SearchCriteria, path: str, status: str) -> Tuple[List[Listing], int]:
+        geo = ({"latitude": c.lat, "longitude": c.lng, "radius": c.radius_miles or 5}
+               if c.lat is not None and c.lng is not None
+               else self._loc_params(c.location))
         params = {
-            **self._loc_params(c.location),
+            **geo,
             "propertyType": _PTYPE_MAP.get(c.property_types[0]) if c.property_types else None,
             "bedrooms": int(c.beds_min) if c.beds_min else None,
             "bathrooms": c.baths_min,
@@ -184,6 +187,15 @@ class RentCastProvider(RealEstateProvider):
             return None
         data = await self._get("/properties", {"address": subj.address})
         return data[0] if isinstance(data, list) and data else (data if isinstance(data, dict) and data else None)
+
+    async def property_features(self, listing_id: str) -> dict:
+        """Return the RentCast property-record ``features`` dict (garage,
+        garageSpaces, pool, fireplace, etc.) for a listing id, or ``{}`` when no
+        record/features are available. One record lookup per call; used by the
+        radius-search garage filter."""
+        rec = await self._property_record(listing_id)
+        feats = (rec or {}).get("features")
+        return feats if isinstance(feats, dict) else {}
 
     @staticmethod
     def _years_since(date_str: Optional[str]) -> Optional[int]:

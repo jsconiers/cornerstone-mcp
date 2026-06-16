@@ -18,12 +18,14 @@ def to_response_format(value: str) -> ResponseFormat:
 def build_criteria(*, location=None, min_price=None, max_price=None, beds_min=None,
                    baths_min=None, property_type=None, min_sqft=None, max_sqft=None,
                    status="for_sale", keywords=None, sort="relevance",
+                   lat=None, lng=None, radius_miles=None,
                    limit=25, offset=0) -> SearchCriteria:
     ptypes: List[str] = [property_type] if property_type else []
     return SearchCriteria(
         location=location, min_price=min_price, max_price=max_price, beds_min=beds_min,
         baths_min=baths_min, property_types=ptypes, min_sqft=min_sqft, max_sqft=max_sqft,
-        status=status, keywords=keywords, sort=sort, limit=limit, offset=offset,
+        status=status, keywords=keywords, sort=sort,
+        lat=lat, lng=lng, radius_miles=radius_miles, limit=limit, offset=offset,
     )
 
 

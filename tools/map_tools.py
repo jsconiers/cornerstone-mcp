@@ -34,54 +34,144 @@ def register_map_tools(mcp, ctx: ServerContext) -> None:
     async def search_by_radius(
         center: Annotated[str, Field(description="Center place/address, e.g. 'Smyrna, GA'", min_length=2)],
         radius_miles: Annotated[float, Field(description="Search radius in miles", gt=0, le=100)] = 5.0,
-        location: Annotated[Optional[str], Field(description="Optional area/ZIP to source listings from; omit to consider all")] = None,
+        location: Annotated[Optional[str], Field(description="Optional area/ZIP hint; omit to search the whole radius")] = None,
         max_price: Annotated[Optional[int], Field(ge=0)] = None,
-        beds_min: Annotated[Optional[float], Field(ge=0)] = None,
+        beds_min: Annotated[Optional[float], Field(description="Minimum bedrooms (true minimum, not exact match)", ge=0)] = None,
+        baths_min: Annotated[Optional[float], Field(description="Minimum bathrooms (true minimum)", ge=0)] = None,
         property_type: Annotated[Optional[Literal[PROPERTY_TYPES]], Field()] = None,
+        garage: Annotated[Optional[bool], Field(description="True = keep only homes whose property record shows a garage; False = only those without. Triggers per-result record lookups, bounded to the 40 nearest matches.")] = None,
         status: Literal["for_sale", "for_rent"] = "for_sale",
         limit: Annotated[int, Field(ge=1, le=50)] = 25,
         response_format: Literal["markdown", "json"] = "markdown",
     ) -> str:
         """Find listings within a straight-line mileage radius of a center point.
 
-        Geocodes the center, pulls candidate listings (optionally pre-filtered by
-        location/price/beds/type), and keeps those whose great-circle distance is
-        within radius_miles, annotated with distance_mi and sorted nearest-first.
-        Unlike filter_by_commute this is pure distance, not drive time.
+        Geocodes the center and asks the provider for listings around that
+        lat/lng within ``radius_miles`` (RentCast does the radius server-side; up
+        to ~1500 candidates are paged in so dense areas aren't truncated).
+        ``max_price``/``beds_min``/``baths_min`` are then applied locally as TRUE
+        minimums (the provider treats bedroom/bathroom counts as exact-match), and
+        results are annotated with ``distance_mi`` and sorted nearest-first.
 
-        Returns JSON/Markdown with the center, radius, count, dropped, and a
-        ``properties`` list.
+        ``garage`` is an optional record-backed filter: when set, each of the 40
+        nearest matches is checked against its property record (assessor data) for
+        a garage, so leave it unset for the fastest response. Garage data is only
+        available from providers that expose property-record features (e.g.
+        RentCast); otherwise the filter is skipped with a note. Unlike
+        filter_by_commute this is pure distance, not drive time.
+
+        Returns JSON/Markdown with the center, radius, count, dropped, optional
+        garage info, and a ``properties`` list.
         """
         try:
             pt = await geocoder.geocode(center)
             if not pt:
                 return f"Error: Could not geocode center '{center}'."
-            c = build_criteria(location=location, max_price=max_price, beds_min=beds_min,
-                               property_type=property_type, status=status, limit=200)
-            items, _ = (await prov.search_rentals(c) if status == "for_rent"
-                        else await prov.search_listings(c))
+            # Let the provider do the radius server-side via the geocoded center;
+            # page up to 3x500 so a wide radius isn't capped. Price/beds/baths are
+            # filtered locally (below) as true minimums and so are not sent.
+            items: list = []
+            seen = set()
+            for off in (0, 500, 1000):
+                cc = build_criteria(location=location, property_type=property_type,
+                                    status=status, lat=pt.lat, lng=pt.lng,
+                                    radius_miles=radius_miles, limit=500, offset=off)
+                page, _ = (await prov.search_rentals(cc) if status == "for_rent"
+                           else await prov.search_listings(cc))
+                items.extend(page)
+                if len(page) < 500:
+                    break
             kept = []
             dropped = 0
             for lst in items:
+                if lst.id in seen:
+                    continue
+                seen.add(lst.id)
                 if lst.lat is None or lst.lng is None:
                     dropped += 1
                     continue
                 dist = haversine_miles(lst.lat, lst.lng, pt.lat, pt.lng)
-                if dist <= radius_miles:
-                    d = lst.to_dict()
-                    d["distance_mi"] = dist
-                    kept.append(d)
-                else:
+                if dist > radius_miles:
                     dropped += 1
+                    continue
+                if max_price is not None and (lst.price or 0) > max_price:
+                    dropped += 1
+                    continue
+                if beds_min is not None and (lst.beds or 0) < beds_min:
+                    dropped += 1
+                    continue
+                if baths_min is not None and (lst.baths or 0) < baths_min:
+                    dropped += 1
+                    continue
+                d = lst.to_dict()
+                d["distance_mi"] = round(dist, 2)
+                d["_lid"] = lst.id
+                kept.append(d)
             kept.sort(key=lambda d: d["distance_mi"])
+
+            garage_note = None
+            garage_dropped = 0
+            if garage is not None:
+                feats_fn = getattr(prov, "property_features", None)
+                if feats_fn is None:
+                    garage_note = ("Garage filter not applied: the active provider "
+                                   "exposes no property-record features.")
+                else:
+                    POOL = 40
+                    pool, rest = kept[:POOL], kept[POOL:]
+                    filtered = []
+                    for d in pool:
+                        try:
+                            feats = await feats_fn(d["_lid"]) or {}
+                        except Exception:
+                            feats = {}
+                        has = feats.get("garage")
+                        d["garage"] = bool(has) if has is not None else None
+                        d["garage_spaces"] = feats.get("garageSpaces")
+                        if garage and has is True:
+                            filtered.append(d)
+                        elif (not garage) and has is False:
+                            filtered.append(d)
+                        else:
+                            garage_dropped += 1
+                    kept = filtered
+                    if rest:
+                        garage_note = (f"Garage filter inspected the {POOL} nearest "
+                                       f"matches; {len(rest)} farther matches were not "
+                                       f"record-checked.")
+
             kept = kept[:limit]
+            for d in kept:
+                d.pop("_lid", None)
             if response_format == "json":
-                return json.dumps({"center": {"query": center, "lat": pt.lat, "lng": pt.lng},
-                                   "radius_miles": radius_miles, "count": len(kept),
-                                   "dropped": dropped, "properties": kept}, indent=2)
+                out = {"center": {"query": center, "lat": pt.lat, "lng": pt.lng},
+                       "radius_miles": radius_miles, "count": len(kept),
+                       "dropped": dropped, "properties": kept}
+                if garage is not None:
+                    out["garage_filter"] = garage
+                    out["garage_dropped"] = garage_dropped
+                if garage_note:
+                    out["note"] = garage_note
+                return json.dumps(out, indent=2)
             head = [f"# Within {radius_miles} mi of {center}",
-                    f"{len(kept)} match ({dropped} dropped for distance/coords).", ""]
-            body = [f"{listing_to_markdown(d)}\n- **Distance**: {d['distance_mi']} mi"
+                    f"{len(kept)} match ({dropped} dropped for distance/coords/filters)."]
+            if garage is not None:
+                head.append(f"_Garage filter: {garage} \u2014 {garage_dropped} dropped for garage._")
+            if garage_note:
+                head.append(f"_{garage_note}_")
+            head.append("")
+
+            def _gtext(d):
+                if "garage" not in d:
+                    return ""
+                if d.get("garage"):
+                    sp = d.get("garage_spaces")
+                    return "\n- **Garage**: yes" + (f" ({int(sp)}-car)" if sp else "")
+                if d.get("garage") is False:
+                    return "\n- **Garage**: none on record"
+                return "\n- **Garage**: unknown"
+
+            body = [f"{listing_to_markdown(d)}\n- **Distance**: {d['distance_mi']} mi{_gtext(d)}"
                     for d in kept] or ["_No listings within the radius._"]
             return "\n".join(head) + "\n\n".join(body)
         except Exception as e:
